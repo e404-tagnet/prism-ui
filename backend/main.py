@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Prism UI")
-PRISM_ROOT = Path(__file__).resolve().parents[1] / ".." / "prism-scaffold" / "src"
+PRISM_ROOT = Path(__file__).resolve().parents[1] / ".." / "prism" / "src"
 sys.path.insert(0, str(PRISM_ROOT))
 
 from prism.core.pipeline import PrismPipeline, PipelineResult
