@@ -1,0 +1,4 @@
+
+# Local SSL certs
+localhost-key.pem
+localhost-cert.pem

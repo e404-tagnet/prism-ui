@@ -8,3 +8,7 @@ dist/
 
 __plugin_state__.json
 *.pem
+
+# Local SSL certs
+localhost-key.pem
+localhost-cert.pem
