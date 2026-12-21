@@ -617,7 +617,14 @@ if __name__ == "__main__":
     SSL_KEY = Path(__file__).parent / "localhost-key.pem"
     SSL_CERT = Path(__file__).parent / "localhost-cert.pem"
 
-    if SSL_KEY.exists() and SSL_CERT.exists():
+    if (
+        not os.environ.get("PRISM_UI_NO_SSL", "")
+        .lower()
+        .strip()
+        .startswith(("1", "true", "yes"))
+        and SSL_KEY.exists()
+        and SSL_CERT.exists()
+    ):
         uvicorn.run(
             "main:app",
             host="0.0.0.0",
