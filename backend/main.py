@@ -15,7 +15,43 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Prism UI")
-PRISM_ROOT = Path(__file__).resolve().parents[1] / ".." / "prism" / "src"
+
+
+def _resolve_prism_src() -> Path:
+    """Locate the PRISM package source.
+
+    The repo has been reorganised more than once (sibling checkout, then
+    sub-foldered under 006-GIT), so a hardcoded relative path silently breaks
+    every import. PRISM_SRC always wins; otherwise probe the known layouts.
+    """
+    env_src = os.environ.get("PRISM_SRC")
+    if env_src:
+        candidate = Path(env_src).expanduser().resolve()
+        if (candidate / "prism").is_dir():
+            return candidate
+        raise RuntimeError(f"PRISM_SRC={env_src} does not contain a 'prism' package")
+
+    here = Path(__file__).resolve()
+    candidates = [
+        here.parents[1] / ".." / "prism" / "src",              # sibling checkout
+        here.parents[2] / "01-SCAFFOLDS" / "prism" / "src",    # 006-GIT tree layout
+        here.parents[3] / "01-SCAFFOLDS" / "prism" / "src",
+    ]
+    for parent in here.parents[2:4]:
+        candidates.extend(sorted(parent.glob("*/prism/src")))
+
+    for candidate in candidates:
+        candidate = candidate.resolve()
+        if (candidate / "prism").is_dir():
+            return candidate
+
+    raise RuntimeError(
+        "Cannot locate the PRISM source tree. Set PRISM_SRC to the directory "
+        "containing the 'prism' package (e.g. /path/to/prism/src)."
+    )
+
+
+PRISM_ROOT = _resolve_prism_src()
 sys.path.insert(0, str(PRISM_ROOT))
 
 from prism.core.pipeline import PrismPipeline, PipelineResult
